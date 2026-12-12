@@ -10,7 +10,60 @@ license = "EPL-2.0"
 digitalrust-simulation = { path = "../../crates/digitalrust-simulation" }
 digitalrust-simulation-krabmaga = { path = "../../crates/digitalrust-simulation-krabmaga" }
 digitalrust-simulation-fabric = { path = "../../crates/digitalrust-simulation-fabric" }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[features]
+default = []
+rch-live = [
+    "dep:r3akt-map-core",
+    "dep:r3akt-profile-rch",
+    "dep:lxmf-sdk",
+    "dep:uuid",
+    "dep:base64",
+]
+
+[[bin]]
+name = "geoposition"
+path = "src/bin/geoposition.rs"
+required-features = ["rch-live"]
+
+[[bin]]
+name = "rch_marker_sender"
+path = "src/bin/rch_marker_sender.rs"
+required-features = ["rch-live"]
+
+[[test]]
+name = "geographic_observer"
+path = "tests/geographic_observer.rs"
+required-features = ["rch-live"]
 
 [dev-dependencies]
 tempfile = "3"
+
+[dependencies.r3akt-map-core]
+git = "https://github.com/FreeTAKTeam/Reticulum-Community-Hub.git"
+rev = "e806f43fa76827fa9567eb021f6b5810c25635b3"
+optional = true
+
+[dependencies.lxmf-sdk]
+git = "https://github.com/FreeTAKTeam/LXMF-rs.git"
+rev = "df14417135ad7b20f19a539705594dd8122a0f89"
+version = "0.17.0"
+default-features = false
+features = ["zmq-pipeline-backend"]
+optional = true
+
+[dependencies.uuid]
+version = "1"
+features = ["v4"]
+optional = true
+
+[dependencies.base64]
+version = "0.22"
+optional = true
+
+[dependencies.r3akt-profile-rch]
+git = "https://github.com/FreeTAKTeam/Reticulum-Community-Hub.git"
+rev = "e806f43fa76827fa9567eb021f6b5810c25635b3"
+optional = true

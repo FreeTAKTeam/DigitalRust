@@ -1,16 +1,58 @@
 {
+  "id": "digitalrust.examples.groundsim",
+  "version": "2.0.0",
+  "namespace": "https://dafrion.tech/digitalrust/examples/groundsim#",
+  "prefixes": {
+    "c2sim": "http://www.sisostds.org/ontologies/C2SIM#",
+    "smx": "http://www.sisostds.org/ontologies/smx#"
+  },
   "types": {
     "GroundUnit": {
+      "extends": "MilitaryUnit",
       "autonomous": true,
       "properties": {
-        "team": "string",
-        "x": "integer",
-        "y": "integer",
-        "score": "integer"
+        "team": {
+          "type": "string",
+          "mutability": "descriptor"
+        },
+        "x": {
+          "type": "integer",
+          "mutability": "state",
+          "semantic_uri": "http://www.sisostds.org/ontologies/C2SIM#hasEast"
+        },
+        "y": {
+          "type": "integer",
+          "mutability": "state",
+          "semantic_uri": "http://www.sisostds.org/ontologies/C2SIM#hasNorth"
+        },
+        "score": "integer",
+        "shield": "integer",
+        "radar": {
+          "type": "integer",
+          "mutability": "descriptor"
+        },
+        "weapon_range": {
+          "type": "integer",
+          "mutability": "descriptor"
+        },
+        "effectiveness": {
+          "type": "integer",
+          "mutability": "descriptor"
+        },
+        "damage": {
+          "type": "integer",
+          "mutability": "descriptor"
+        },
+        "initiative": "integer",
+        "destroyed": "boolean"
       },
-      "relationships": [
-        "group"
-      ],
+      "relationships": {
+        "group": {
+          "target": "Group",
+          "min": 1,
+          "max": 1
+        }
+      },
       "constraints": {
         "x": {
           "minimum": 0,
@@ -22,6 +64,29 @@
         },
         "score": {
           "minimum": 0
+        },
+        "shield": {
+          "minimum": 0
+        },
+        "radar": {
+          "minimum": 0,
+          "maximum": 100
+        },
+        "weapon_range": {
+          "minimum": 0,
+          "maximum": 100
+        },
+        "effectiveness": {
+          "minimum": 0,
+          "maximum": 100
+        },
+        "damage": {
+          "minimum": 0,
+          "maximum": 100
+        },
+        "initiative": {
+          "minimum": 1,
+          "maximum": 100
         }
       },
       "spatial": {
@@ -30,9 +95,13 @@
       }
     },
     "Group": {
+      "extends": "CollectiveEntity",
       "autonomous": false,
       "properties": {
-        "team": "string",
+        "team": {
+          "type": "string",
+          "mutability": "descriptor"
+        },
         "score": "integer"
       },
       "constraints": {
@@ -41,38 +110,58 @@
         }
       }
     },
-    "Organization": {
-      "autonomous": false,
-      "properties": {
-        "name": "string"
-      }
-    },
     "Environment": {
+      "extends": "Entity",
       "autonomous": false,
+      "semantic_uri": "http://www.sisostds.org/ontologies/C2SIM#ScenarioSetting",
       "properties": {
-        "width": "integer",
-        "height": "integer"
+        "width": {
+          "type": "integer",
+          "mutability": "descriptor"
+        },
+        "height": {
+          "type": "integer",
+          "mutability": "descriptor"
+        }
+      },
+      "constraints": {
+        "width": {
+          "minimum": 1
+        },
+        "height": {
+          "minimum": 1
+        }
       }
     },
     "Position": {
+      "extends": "Entity",
       "autonomous": false,
+      "semantic_uri": "http://www.sisostds.org/ontologies/C2SIM#Location",
       "properties": {
         "x": "integer",
         "y": "integer"
+      },
+      "spatial": {
+        "x": "x",
+        "y": "y"
       }
     },
     "GameZone": {
+      "extends": "Entity",
       "autonomous": false,
+      "semantic_uri": "http://www.sisostds.org/ontologies/smx#TacticalArea",
       "properties": {
         "x": "integer",
         "y": "integer"
+      },
+      "spatial": {
+        "x": "x",
+        "y": "y"
       }
     },
     "GameResource": {
-      "autonomous": false,
-      "properties": {
-        "name": "string"
-      }
+      "extends": "Resource",
+      "autonomous": false
     }
   }
 }

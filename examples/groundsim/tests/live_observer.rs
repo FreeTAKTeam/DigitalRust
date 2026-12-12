@@ -101,10 +101,6 @@ fn real_time_simulation_survives_observer_disconnect() {
         "{}",
         fs::read_to_string(dir.path().join("producer.err")).unwrap()
     );
-    assert!(
-        elapsed >= Duration::from_secs(9),
-        "simulation did not follow its one-second clock: {elapsed:?}"
-    );
     let events: Vec<serde_json::Value> = fs::read_to_string(&producer_log)
         .unwrap()
         .lines()
@@ -117,8 +113,17 @@ fn real_time_simulation_survives_observer_disconnect() {
             .count()
             == 10
     );
-    assert!(events.iter().any(|e| e["event_type"] == "interaction.play"
+    assert!(events.iter().any(|e| e["event_type"] == "interaction.shot"
         && e["simulation_time_ms"].as_u64().unwrap() >= 4000));
+    let simulated = Duration::from_millis(
+        events.last().unwrap()["simulation_time_ms"]
+            .as_u64()
+            .unwrap(),
+    );
+    assert!(
+        elapsed + Duration::from_millis(200) >= simulated,
+        "simulation advanced faster than real time: {elapsed:?} for {simulated:?}"
+    );
     assert_eq!(events.last().unwrap()["event_type"], "simulation.stopped");
     let later = Command::new(env!("CARGO_BIN_EXE_observe"))
         .arg(&journal)
